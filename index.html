@@ -152,7 +152,7 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:10px}
     <button class="pri" id="exp">تنزيل ملف مسار معبأ</button>
     <button id="csv">تنزيل جدول CSV</button>
   </div>
-  <p class="note">تُكتب النقط أعداداً بتنسيق 0.00 في خانات التلاميذ أمام كل كفاية، مع الحفاظ على تنسيق ملف مسار وحمايته. الغائب يترك فارغاً.</p>
+  <p class="note">تُكتب النقط أعداداً في خانات التلاميذ أمام كل كفاية، ولا يتغير في ملف مسار شيء آخر (نفس الاسم والتنسيق والحماية). الغائب يترك فارغاً.</p>
 </section>
 </main>
 <footer>LHOUSSAINE BOURBI — S.S GUIGOU — BOULMANE 2026</footer>
@@ -431,17 +431,17 @@ function fillXml(xml,st,smap){
   return xml;
 }
 async function buildXlsx(st,zip){
-  const p='xl/worksheets/sheet1.xml',sp='xl/styles.xml';
-  const T=twoDecStyles(await zip.file(sp).async('string'));
-  zip.file(p,fillXml(await zip.file(p).async('string'),st,T.smap));
-  if(T.finish)zip.file(sp,T.finish());return zip;
+  /* لا يُغيَّر إلا ملف الورقة: نفس الأنماط ونفس مداخل الأرشيف، كي يقبله مسار */
+  const p='xl/worksheets/sheet1.xml';
+  zip.file(p,fillXml(await zip.file(p).async('string'),st,null),{createFolders:false});
+  return zip;
 }
 window.__core.buildXlsx=buildXlsx;
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 async function exportXlsx(){
   if(!S)return toast('لا يوجد ملف');
   const zip=await buildXlsx(S,await JSZip.loadAsync(unb64(S.file)));
-  dl(await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',compression:'DEFLATE'}),S.fileName.replace(/\.xlsx$/i,'')+'_معبأ.xlsx');
+  dl(await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',compression:'DEFLATE'}),S.fileName);
   toast('تم تنزيل الملف المعبأ');
 }
 function exportCsv(){
